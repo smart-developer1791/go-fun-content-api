@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Go Fun Content API - Interactive UI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gradient-to-br from-indigo-50 via-white to-purple-50 min-h-screen"
+  >
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+      <!-- Header -->
+      <header class="text-center mb-12 fade-in">
+        <h1
+          class="text-5xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-4"
+        >
+          🚀 Go Fun Content API
+        </h1>
+        <p class="text-gray-600 text-lg">
+          Explore quotes, jokes, and facts with a beautiful interface
+        </p>
+      </header>
+
+      <!-- Stats Card -->
+      <div class="bg-white rounded-xl shadow-lg p-6 mb-8 fade-in">
+        <h2 class="text-2xl font-semibold text-gray-800 mb-4">
+          📊 API Statistics
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4" id="stats">
+          <div
+            class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-4"
+          >
+            <div class="text-sm text-blue-600 font-medium">Total Requests</div>
+            <div class="text-2xl font-bold text-blue-800" id="total-requests">
+              -
+            </div>
+          </div>
+          <div
+            class="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-4"
+          >
+            <div class="text-sm text-green-600 font-medium">Quotes Fetched</div>
+            <div class="text-2xl font-bold text-green-800" id="quotes-fetched">
+              -
+            </div>
+          </div>
+          <div
+            class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-4"
+          >
+            <div class="text-sm text-purple-600 font-medium">Jokes Fetched</div>
+            <div class="text-2xl font-bold text-purple-800" id="jokes-fetched">
+              -
+            </div>
+          </div>
+          <div
+            class="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-4"
+          >
+            <div class="text-sm text-orange-600 font-medium">Facts Fetched</div>
+            <div class="text-2xl font-bold text-orange-800" id="facts-fetched">
+              -
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- Quotes -->
+        <div class="bg-white rounded-xl shadow-lg p-6 fade-in">
+          <h3
+            class="text-xl font-semibold text-gray-800 mb-4 flex items-center"
+          >
+            <span class="text-2xl mr-2">✨</span> Quotes
+          </h3>
+          <div class="space-y-3">
+            <button
+              onclick="fetchQuote()"
+              class="w-full bg-gradient-to-r from-blue-500 to-blue-600 text-white py-2 px-4 rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all font-medium"
+            >
+              Get Random Quote
+            </button>
+            <select
+              id="quote-tag"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="">Tag (compatibility mode)</option>
+              <option value="motivation">Motivation</option>
+              <option value="success">Success</option>
+              <option value="wisdom">Wisdom</option>
+              <option value="life">Life</option>
+              <option value="inspiration">Inspiration</option>
+              <option value="famous-quotes">Famous Quotes</option>
+            </select>
+            <button
+              onclick="fetchQuoteByTag()"
+              class="w-full bg-blue-100 text-blue-700 py-2 px-4 rounded-lg hover:bg-blue-200 transition-all font-medium"
+            >
+              Get Quote (Tag Route)
+            </button>
+          </div>
+        </div>
+
+        <!-- Jokes -->
+        <div class="bg-white rounded-xl shadow-lg p-6 fade-in">
+          <h3
+            class="text-xl font-semibold text-gray-800 mb-4 flex items-center"
+          >
+            <span class="text-2xl mr-2">😂</span> Jokes
+          </h3>
+          <div class="space-y-3">
+            <button
+              onclick="fetchJoke()"
+              class="w-full bg-gradient-to-r from-purple-500 to-purple-600 text-white py-2 px-4 rounded-lg hover:from-purple-600 hover:to-purple-700 transition-all font-medium"
+            >
+              Get Random Joke
+            </button>
+            <select
+              id="joke-category"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            >
+              <option value="Any">Any</option>
+              <option value="Programming">Programming</option>
+              <option value="Misc">Misc</option>
+              <option value="Pun">Pun</option>
+              <option value="Spooky">Spooky</option>
+              <option value="Christmas">Christmas</option>
+            </select>
+            <button
+              onclick="fetchJokeByCategory()"
+              class="w-full bg-purple-100 text-purple-700 py-2 px-4 rounded-lg hover:bg-purple-200 transition-all font-medium"
+            >
+              Get Joke by Category
+            </button>
+          </div>
+        </div>
+
+        <!-- Facts -->
+        <div class="bg-white rounded-xl shadow-lg p-6 fade-in">
+          <h3
+            class="text-xl font-semibold text-gray-800 mb-4 flex items-center"
+          >
+            <span class="text-2xl mr-2">📚</span> Facts
+          </h3>
+          <div class="space-y-3">
+            <button
+              onclick="fetchFact()"
+              class="w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white py-2 px-4 rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all font-medium"
+            >
+              Get Random Fact
+            </button>
+            <button
+              onclick="fetchRandom()"
+              class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white py-2 px-4 rounded-lg hover:from-indigo-600 hover:to-purple-700 transition-all font-medium"
+            >
+              🎲 Get Random Content
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Display -->
+      <div
+        class="bg-white rounded-xl shadow-lg p-8 fade-in min-h-[300px]"
+        id="content-display"
+      >
+        <div class="text-center text-gray-400 py-20">
+          <div class="text-6xl mb-4">👆</div>
+          <p class="text-xl">Click a button above to fetch content!</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = window.location.origin;
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // Load stats on page load
+      fetchStats();
+      setInterval(fetchStats, 5000); // Update stats every 5 seconds
+
+      async function fetchStats() {
+        try {
+          const response = await fetch(`${API_BASE}/stats`);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const data = await response.json();
+          document.getElementById("total-requests").textContent =
+            data.total_requests || 0;
+          document.getElementById("quotes-fetched").textContent =
+            data.quotes_fetched || 0;
+          document.getElementById("jokes-fetched").textContent =
+            data.jokes_fetched || 0;
+          document.getElementById("facts-fetched").textContent =
+            data.facts_fetched || 0;
+        } catch (error) {
+          console.error("Error fetching stats:", error);
+        }
+      }
+
+      async function fetchQuote() {
+        try {
+          const response = await fetch(`${API_BASE}/quote`);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const data = await response.json();
+          displayContent("quote", data.quote);
+        } catch (error) {
+          displayError("Failed to fetch quote");
+        }
+      }
+
+      async function fetchQuoteByTag() {
+        const tag = document.getElementById("quote-tag").value;
+        if (!tag) {
+          fetchQuote();
+          return;
+        }
+        try {
+          const response = await fetch(`${API_BASE}/quote/${tag}`);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const data = await response.json();
+          displayContent("quote", data.quote);
+        } catch (error) {
+          displayError("Failed to fetch quote");
+        }
+      }
+
+      async function fetchJoke() {
+        try {
+          const response = await fetch(`${API_BASE}/joke`);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const data = await response.json();
+          displayContent("joke", data.joke);
+        } catch (error) {
+          displayError("Failed to fetch joke");
+        }
+      }
+
+      async function fetchJokeByCategory() {
+        const category = document.getElementById("joke-category").value;
+        try {
+          const response = await fetch(`${API_BASE}/joke/${category}`);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const data = await response.json();
+          displayContent("joke", data.joke);
+        } catch (error) {
+          displayError("Failed to fetch joke");
+        }
+      }
+
+      async function fetchFact() {
+        try {
+          const response = await fetch(`${API_BASE}/fact`);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const data = await response.json();
+          displayContent("fact", data.fact);
+        } catch (error) {
+          displayError("Failed to fetch fact");
+        }
+      }
+
+      async function fetchRandom() {
+        try {
+          const response = await fetch(`${API_BASE}/random`);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const data = await response.json();
+          displayContent(data.type, data.data);
+        } catch (error) {
+          displayError("Failed to fetch random content");
+        }
+      }
+
+      function displayContent(type, data) {
+        const display = document.getElementById("content-display");
+        let html = "";
+
+        if (type === "quote") {
+          const content = escapeHtml(data && data.content ? data.content : "");
+          const author = escapeHtml(
+            data && data.author ? data.author : "Unknown",
+          );
+          const tags = Array.isArray(data && data.tags ? data.tags : null)
+            ? data.tags
+            : [];
+          html = `
+                    <div class="text-center">
+                        <div class="text-4xl mb-6">✨</div>
+                        <blockquote class="text-2xl md:text-3xl font-medium text-gray-800 mb-6 italic">
+                            "${content}"
+                        </blockquote>
+                        <p class="text-xl text-gray-600 font-semibold">— ${author}</p>
+                        ${
+                          tags.length > 0
+                            ? `
+                            <div class="mt-6 flex flex-wrap justify-center gap-2">
+                                ${tags.map((tag) => `<span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">${escapeHtml(tag)}</span>`).join("")}
+                            </div>
+                        `
+                            : ""
+                        }
+                    </div>
+                `;
+        } else if (type === "joke") {
+          const jokeText =
+            data && data.type === "single"
+              ? escapeHtml(data.joke || "")
+              : `${escapeHtml(data && data.setup ? data.setup : "")}<br><br><strong class="text-purple-600">${escapeHtml(data && data.delivery ? data.delivery : "")}</strong>`;
+          const category = escapeHtml(
+            data && data.category ? data.category : "Unknown",
+          );
+          html = `
+                    <div class="text-center">
+                        <div class="text-4xl mb-6">😂</div>
+                        <div class="text-xl md:text-2xl text-gray-800 mb-4">${jokeText}</div>
+                        <div class="mt-6">
+                            <span class="bg-purple-100 text-purple-700 px-4 py-2 rounded-full text-sm font-medium">
+                                ${category}
+                            </span>
+                        </div>
+                    </div>
+                `;
+        } else if (type === "fact") {
+          const factText = escapeHtml(data && data.text ? data.text : "");
+          html = `
+                    <div class="text-center">
+                        <div class="text-4xl mb-6">📚</div>
+                        <p class="text-xl md:text-2xl text-gray-800 leading-relaxed">${factText}</p>
+                    </div>
+                `;
+        }
+
+        display.innerHTML = html;
+        display.classList.add("fade-in");
+      }
+
+      function displayError(message) {
+        const display = document.getElementById("content-display");
+        display.innerHTML = `
+                <div class="text-center text-red-500 py-20">
+                    <div class="text-6xl mb-4">❌</div>
+                    <p class="text-xl">${escapeHtml(message)}</p>
+                </div>
+            `;
+      }
+    </script>
+  </body>
+</html>
